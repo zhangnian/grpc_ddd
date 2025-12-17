@@ -1,0 +1,15 @@
+# buf.yaml - Buf 配置文件
+# Buf 是现代化的 Protocol Buffers 工具链
+version: v1
+name: github.com/example/knowledge-base
+deps:
+  - buf.build/googleapis/googleapis
+breaking:
+  use:
+    - FILE
+lint:
+  use:
+    - DEFAULT
+  except:
+    - PACKAGE_VERSION_SUFFIX
+

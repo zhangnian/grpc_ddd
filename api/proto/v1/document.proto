@@ -1,0 +1,187 @@
+syntax = "proto3";
+
+package api.v1;
+
+option go_package = "github.com/example/knowledge-base/api/proto/v1;v1";
+
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/empty.proto";
+
+// DocumentService 文档服务
+service DocumentService {
+  // CreateDocument 创建文档
+  rpc CreateDocument(CreateDocumentRequest) returns (CreateDocumentResponse);
+  
+  // GetDocument 获取文档详情
+  rpc GetDocument(GetDocumentRequest) returns (GetDocumentResponse);
+  
+  // ListDocuments 列出知识库下的文档
+  rpc ListDocuments(ListDocumentsRequest) returns (ListDocumentsResponse);
+  
+  // UpdateDocument 更新文档
+  rpc UpdateDocument(UpdateDocumentRequest) returns (UpdateDocumentResponse);
+  
+  // DeleteDocument 删除文档
+  rpc DeleteDocument(DeleteDocumentRequest) returns (google.protobuf.Empty);
+  
+  // PublishDocument 发布文档
+  rpc PublishDocument(PublishDocumentRequest) returns (PublishDocumentResponse);
+  
+  // ArchiveDocument 归档文档
+  rpc ArchiveDocument(ArchiveDocumentRequest) returns (ArchiveDocumentResponse);
+  
+  // SearchDocuments 搜索文档
+  rpc SearchDocuments(SearchDocumentsRequest) returns (SearchDocumentsResponse);
+  
+  // AddTag 添加标签
+  rpc AddTag(AddTagRequest) returns (AddTagResponse);
+  
+  // RemoveTag 移除标签
+  rpc RemoveTag(RemoveTagRequest) returns (RemoveTagResponse);
+}
+
+// DocumentStatus 文档状态
+enum DocumentStatus {
+  DOCUMENT_STATUS_UNSPECIFIED = 0;
+  DOCUMENT_STATUS_DRAFT = 1;
+  DOCUMENT_STATUS_PUBLISHED = 2;
+  DOCUMENT_STATUS_ARCHIVED = 3;
+}
+
+// Tag 标签
+message Tag {
+  string name = 1;   // 标签名称
+  string color = 2;  // 标签颜色
+}
+
+// Document 文档消息
+message Document {
+  string id = 1;                                // 文档ID
+  string knowledge_base_id = 2;                 // 所属知识库ID
+  string title = 3;                             // 标题
+  string content = 4;                           // 内容
+  repeated Tag tags = 5;                        // 标签列表
+  DocumentStatus status = 6;                    // 状态
+  string author_id = 7;                         // 作者ID
+  google.protobuf.Timestamp created_at = 8;    // 创建时间
+  google.protobuf.Timestamp updated_at = 9;    // 更新时间
+}
+
+// CreateDocumentRequest 创建文档请求
+message CreateDocumentRequest {
+  string knowledge_base_id = 1;  // 所属知识库ID（必填）
+  string title = 2;              // 标题（必填）
+  string content = 3;            // 内容（选填）
+  string author_id = 4;          // 作者ID（必填）
+  repeated Tag tags = 5;         // 初始标签（选填）
+}
+
+// CreateDocumentResponse 创建文档响应
+message CreateDocumentResponse {
+  Document document = 1;
+}
+
+// GetDocumentRequest 获取文档请求
+message GetDocumentRequest {
+  string id = 1;  // 文档ID
+}
+
+// GetDocumentResponse 获取文档响应
+message GetDocumentResponse {
+  Document document = 1;
+}
+
+// ListDocumentsRequest 列出文档请求
+message ListDocumentsRequest {
+  string knowledge_base_id = 1;  // 知识库ID
+  int32 page = 2;                // 页码
+  int32 page_size = 3;           // 每页大小
+  DocumentStatus status = 4;     // 状态过滤（选填）
+}
+
+// ListDocumentsResponse 列出文档响应
+message ListDocumentsResponse {
+  repeated Document documents = 1;  // 文档列表
+  int64 total = 2;                  // 总数
+  int32 page = 3;                   // 当前页码
+  int32 page_size = 4;              // 每页大小
+}
+
+// UpdateDocumentRequest 更新文档请求
+message UpdateDocumentRequest {
+  string id = 1;       // 文档ID
+  string title = 2;    // 新标题
+  string content = 3;  // 新内容
+}
+
+// UpdateDocumentResponse 更新文档响应
+message UpdateDocumentResponse {
+  Document document = 1;
+}
+
+// DeleteDocumentRequest 删除文档请求
+message DeleteDocumentRequest {
+  string id = 1;  // 文档ID
+}
+
+// PublishDocumentRequest 发布文档请求
+message PublishDocumentRequest {
+  string id = 1;  // 文档ID
+}
+
+// PublishDocumentResponse 发布文档响应
+message PublishDocumentResponse {
+  Document document = 1;
+}
+
+// ArchiveDocumentRequest 归档文档请求
+message ArchiveDocumentRequest {
+  string id = 1;  // 文档ID
+}
+
+// ArchiveDocumentResponse 归档文档响应
+message ArchiveDocumentResponse {
+  Document document = 1;
+}
+
+// SearchDocumentsRequest 搜索文档请求
+message SearchDocumentsRequest {
+  string knowledge_base_id = 1;  // 限定知识库（选填）
+  string keyword = 2;            // 关键词
+  repeated string tags = 3;      // 标签过滤
+  DocumentStatus status = 4;     // 状态过滤
+  string author_id = 5;          // 作者过滤
+  int32 page = 6;                // 页码
+  int32 page_size = 7;           // 每页大小
+}
+
+// SearchDocumentsResponse 搜索文档响应
+message SearchDocumentsResponse {
+  repeated Document documents = 1;  // 文档列表
+  int64 total = 2;                  // 总数
+  int32 page = 3;                   // 当前页码
+  int32 page_size = 4;              // 每页大小
+}
+
+// AddTagRequest 添加标签请求
+message AddTagRequest {
+  string document_id = 1;  // 文档ID
+  Tag tag = 2;             // 标签
+}
+
+// AddTagResponse 添加标签响应
+message AddTagResponse {
+  Document document = 1;
+}
+
+// RemoveTagRequest 移除标签请求
+message RemoveTagRequest {
+  string document_id = 1;  // 文档ID
+  string tag_name = 2;     // 标签名称
+}
+
+// RemoveTagResponse 移除标签响应
+message RemoveTagResponse {
+  Document document = 1;
+}
+

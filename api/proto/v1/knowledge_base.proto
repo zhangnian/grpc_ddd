@@ -1,0 +1,96 @@
+syntax = "proto3";
+
+package api.v1;
+
+option go_package = "github.com/example/knowledge-base/api/proto/v1;v1";
+
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/empty.proto";
+
+// KnowledgeBaseService 知识库服务
+// 遵循gRPC最佳实践：
+// 1. 使用清晰的命名约定
+// 2. 每个方法对应单一职责
+// 3. 使用专用的请求/响应消息类型
+service KnowledgeBaseService {
+  // CreateKnowledgeBase 创建知识库
+  rpc CreateKnowledgeBase(CreateKnowledgeBaseRequest) returns (CreateKnowledgeBaseResponse);
+  
+  // GetKnowledgeBase 获取知识库详情
+  rpc GetKnowledgeBase(GetKnowledgeBaseRequest) returns (GetKnowledgeBaseResponse);
+  
+  // ListKnowledgeBases 列出知识库
+  rpc ListKnowledgeBases(ListKnowledgeBasesRequest) returns (ListKnowledgeBasesResponse);
+  
+  // UpdateKnowledgeBase 更新知识库
+  rpc UpdateKnowledgeBase(UpdateKnowledgeBaseRequest) returns (UpdateKnowledgeBaseResponse);
+  
+  // DeleteKnowledgeBase 删除知识库
+  rpc DeleteKnowledgeBase(DeleteKnowledgeBaseRequest) returns (google.protobuf.Empty);
+}
+
+// KnowledgeBase 知识库消息
+message KnowledgeBase {
+  string id = 1;                              // 知识库ID
+  string name = 2;                            // 名称
+  string description = 3;                     // 描述
+  string owner_id = 4;                        // 所有者ID
+  int32 document_count = 5;                   // 文档数量
+  google.protobuf.Timestamp created_at = 6;  // 创建时间
+  google.protobuf.Timestamp updated_at = 7;  // 更新时间
+}
+
+// CreateKnowledgeBaseRequest 创建知识库请求
+message CreateKnowledgeBaseRequest {
+  string name = 1;         // 名称（必填）
+  string description = 2;  // 描述（选填）
+  string owner_id = 3;     // 所有者ID（必填）
+}
+
+// CreateKnowledgeBaseResponse 创建知识库响应
+message CreateKnowledgeBaseResponse {
+  KnowledgeBase knowledge_base = 1;
+}
+
+// GetKnowledgeBaseRequest 获取知识库请求
+message GetKnowledgeBaseRequest {
+  string id = 1;  // 知识库ID
+}
+
+// GetKnowledgeBaseResponse 获取知识库响应
+message GetKnowledgeBaseResponse {
+  KnowledgeBase knowledge_base = 1;
+}
+
+// ListKnowledgeBasesRequest 列出知识库请求
+message ListKnowledgeBasesRequest {
+  string owner_id = 1;  // 所有者ID过滤（选填）
+  int32 page = 2;       // 页码（从1开始）
+  int32 page_size = 3;  // 每页大小
+}
+
+// ListKnowledgeBasesResponse 列出知识库响应
+message ListKnowledgeBasesResponse {
+  repeated KnowledgeBase knowledge_bases = 1;  // 知识库列表
+  int64 total = 2;                             // 总数
+  int32 page = 3;                              // 当前页码
+  int32 page_size = 4;                         // 每页大小
+}
+
+// UpdateKnowledgeBaseRequest 更新知识库请求
+message UpdateKnowledgeBaseRequest {
+  string id = 1;           // 知识库ID
+  string name = 2;         // 新名称
+  string description = 3;  // 新描述
+}
+
+// UpdateKnowledgeBaseResponse 更新知识库响应
+message UpdateKnowledgeBaseResponse {
+  KnowledgeBase knowledge_base = 1;
+}
+
+// DeleteKnowledgeBaseRequest 删除知识库请求
+message DeleteKnowledgeBaseRequest {
+  string id = 1;  // 知识库ID
+}
+
